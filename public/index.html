@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -6,7 +6,7 @@
 <title>Easy Accounts</title>
 <style>
 /* Colours: deep green, white and gold only. Red is used only for error text. */
-:root{--g:#0f5132;--m:#1b7a3d;--bg:#f4fbf6;--gold:#b8923a;--t:#173a28;--line:#cfe5d6}
+:root{--g:#0b2a5b;--m:#143c82;--bg:#05070d;--gold:#ffc928;--t:#eef2fa;--line:#26385f}
 *{box-sizing:border-box}
 body{margin:0;font:18px/1.5 Georgia,'Times New Roman',serif;background:var(--bg);color:var(--t)}
 h2,.btn,.tile,label,th,header{font-family:Arial,Helvetica,sans-serif}
@@ -68,6 +68,26 @@ th{background:#eef8f1;color:var(--g)}
 .mod{position:fixed;inset:0;background:rgba(15,81,50,.65);display:flex;align-items:center;justify-content:center;z-index:30}
 .mod>div{background:#fff;max-width:470px;margin:14px;padding:24px;border-radius:16px;border-top:6px solid var(--gold)}
 @media print{header,.btn,.tip{display:none}}
+/* Theme: dark blue, black and yellow (red only for errors) */
+body{background:#05070d;color:#eef2fa}
+header{background:#0b2a5b;border-bottom:3px solid #ffc928}
+.card{background:#0c1426}
+h2,.big{color:#ffc928}
+.tip{background:#101c36}
+.tile{background:#0b2a5b;color:#ffc928}
+.btn,.btn.gold{background:#ffc928;color:#05070d;font-weight:bold}
+.btn.ghost{background:transparent;color:#ffc928;border:2px solid #ffc928}
+.btn.ghost:hover{background:#ffc928;color:#05070d}
+input,select{background:#0a1226;color:#eef2fa}
+option{background:#0a1226}
+th{background:#0b2a5b;color:#ffc928}
+hr{border:0;border-top:1px solid #26385f}
+.warn{background:#1c1a0a}
+.chat{background:#080d1a}.ai{background:#101c36}.me{background:#ffc928;color:#05070d}
+#toast{background:#0b2a5b}#toast.e{background:#fff;color:#c00}
+.mod>div{background:#0c1426;color:#eef2fa}
+.bar i{background:#2f6fe0}.bar i.g{background:#ffc928}
+.err{color:#ff6b6b}
 </style>
 </head>
 <body>
@@ -81,7 +101,7 @@ const KEY='easyacc_v1';
 const blank=()=>({co:null,led:[],vch:[],items:[],cnt:{}});
 let db=JSON.parse(localStorage.getItem(KEY)||'null')||blank();
 let cur=()=>home();                       // re-draws the current screen
-const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));push();};
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const r2=n=>Math.round((+n+Number.EPSILON)*100)/100;
@@ -154,7 +174,7 @@ function home(){
  ${low.length?`<div class="warn"><b>Low stock:</b> ${low.map(i=>esc(i.name)+' ('+i.qty+')').join(', ')}</div>`:''}
  <div class="tiles">${tiles.map(x=>`<button class="tile" onclick="go(${x[1]}${x[2]?",'"+x[2]+"'":''})">${x[0]}</button>`).join('')}</div>
  <h3>More</h3>
- <button class="btn ghost" onclick="go(ledgers)">Ledgers</button><button class="btn ghost" onclick="go(vlist,'journal')">Journal</button><button class="btn ghost" onclick="go(vlist,'contra')">Contra</button><button class="btn ghost" onclick="go(setup)">Company</button><button class="btn ghost" onclick="exp()">Export backup</button><button class="btn ghost" onclick="$('#imp').click()">Import backup</button><button class="btn ghost" onclick="tour()">Show tour</button>`,0);
+ <button class="btn ghost" onclick="go(ledgers)">Ledgers</button><button class="btn ghost" onclick="go(vlist,'journal')">Journal</button><button class="btn ghost" onclick="go(vlist,'contra')">Contra</button><button class="btn ghost" onclick="go(setup)">Company</button><button class="btn ghost" onclick="exp()">Export backup</button><button class="btn ghost" onclick="$('#imp').click()">Import backup</button><button class="btn ghost" onclick="tour()">Show tour</button><button class="btn ghost" onclick="logout()">Log out</button>`,0);
 }
 
 /* ================= TOUR & DEMO ================= */
@@ -355,7 +375,32 @@ function imp(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.readAsText(f);e.target.value='';}
 
 /* ================= START ================= */
-if(!db.co){tour();}else{go(home);}
+/* ================= LOGIN & CLOUD SYNC ================= */
+let tok=localStorage.getItem('easyacc_tok')||'',base=0,pt,poll;
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const api=(m,b)=>fetch('/api/data',{method:m,headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
+// Send data to the server (server rejects it if another device changed the data first)
+function push(){if(!tok)return;clearTimeout(pt);pt=setTimeout(async()=>{
+ try{const r=await api('PUT',{data:JSON.stringify(db),base});
+  if(r.status===409){toast('Another device changed the data. Loading the latest data.',1);return pull(true);}
+  if(r.status===401)return logout();
+  base=(await r.json()).updated;}catch(e){toast('No internet. Changes are kept on this device.',1);}},600);}
+// Get the latest data from the server
+async function pull(force){try{const r=await api('GET');if(r.status===401){logout();return false;}
+ const j=await r.json();
+ if(j.data){if(force||j.updated!==base){db=JSON.parse(j.data);db.cnt=db.cnt||{};base=j.updated;localStorage.setItem(KEY,j.data);cur();}}
+ else if(db.co)push();}catch(e){}}
+function login(){$('#app').innerHTML=`<div class="card"><h2>Login</h2><div class="tip"><b>Tip:</b> Enter your password to open your accounts on any device. The same data shows everywhere.</div><label>Password</label><input type="password" id="pw" onkeydown="if(event.key==='Enter')dologin()"><div class="err" id="err"></div><button class="btn" onclick="dologin()">Login</button></div>`;}
+async function dologin(){const p=$('#pw').value;if(!p)return err('Please enter the password.');
+ tok=await sha(p+'easyacc');let r;try{r=await api('GET');}catch(e){tok='';return err('No internet connection.');}
+ if(r.status===401){tok='';return err('Wrong password. Please try again.');}
+ if(!r.ok){tok='';return err('Server is not set up yet. Please follow the setup steps.');}
+ localStorage.setItem('easyacc_tok',tok);start();}
+function logout(){tok='';localStorage.removeItem('easyacc_tok');clearInterval(poll);$('#hco').textContent='';login();}
+async function start(){if(await pull(true)===false)return;clearInterval(poll);
+ poll=setInterval(()=>{if(!/INPUT|SELECT/.test(document.activeElement.tagName)&&!$('#modal').innerHTML)pull();},15000);  // checks for changes from other devices
+ if(!db.co)tour();else go(home);}
+if(tok)start();else login();
 </script>
 </body>
 </html>

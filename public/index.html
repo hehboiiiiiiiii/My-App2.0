@@ -1,45 +1,361 @@
-<!DOCTYPE html>
-<html>
+ <!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My App</title>
-  <style>
-    body { font-family: Arial; background: #f4fbf6; margin: 0; padding: 20px; }
-    h1 { color: #1b7a3d; }
-    input { padding: 10px; width: 60%; }
-    button { background: #1b7a3d; color: white; border: 0; padding: 10px 16px; border-radius: 6px; }
-    li { background: white; padding: 10px; margin: 6px 0; border-radius: 6px; list-style: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Easy Accounts</title>
+<style>
+/* Colours: deep green, white and gold only. Red is used only for error text. */
+:root{--g:#0f5132;--m:#1b7a3d;--bg:#f4fbf6;--gold:#b8923a;--t:#173a28;--line:#cfe5d6}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.5 Georgia,'Times New Roman',serif;background:var(--bg);color:var(--t)}
+h2,.btn,.tile,label,th,header{font-family:Arial,Helvetica,sans-serif}
+header{background:var(--g);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
+header span{font-size:14px;opacity:.85}
+main{max-width:980px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h2{margin:6px 0 10px;color:var(--g)}
+.tip{background:#eef8f1;border-left:5px solid var(--gold);padding:10px 14px;border-radius:6px;margin:0 0 14px;font-size:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--g);color:#fff;border:0;border-bottom:5px solid var(--gold);border-radius:16px;padding:28px 10px;font-size:20px;font-weight:bold;cursor:pointer}
+/* Animations: smooth hover, press, shine, and gentle entrances */
+.tile,.btn{position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,color .18s ease}
+.tile::after,.btn::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .55s ease}
+.tile:hover,.btn:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(15,81,50,.25)}
+.tile:hover::after,.btn:hover::after{left:130%}
+.btn.ghost:hover{background:var(--m);color:#fff}
+.tile:active,.btn:active{transform:translateY(0) scale(.96);box-shadow:none}
+.tile{animation:rise .45s ease both}
+.tile:nth-child(2){animation-delay:.05s}.tile:nth-child(3){animation-delay:.1s}.tile:nth-child(4){animation-delay:.15s}
+.tile:nth-child(5){animation-delay:.2s}.tile:nth-child(6){animation-delay:.25s}.tile:nth-child(7){animation-delay:.3s}
+.card{animation:fade .3s ease both}
+#toast{animation:pop .3s ease both}
+.mod>div{animation:pop .3s ease both}
+.msg{animation:fade .25s ease both}
+input,select{transition:border-color .18s ease,box-shadow .18s ease}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,146,58,.25)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.92)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+.mod>div{animation-name:popc}
+@keyframes popc{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+.btn{background:var(--m);color:#fff;border:0;border-radius:10px;padding:14px 20px;font-size:18px;cursor:pointer;margin:4px 6px 4px 0}
+.btn.ghost{background:#fff;color:var(--g);border:2px solid var(--m)}
+.btn.gold{background:var(--gold)}
+input,select{width:100%;padding:13px;font-size:18px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--t);margin:4px 0 12px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold)}
+label{font-weight:bold;font-size:16px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 14px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#eef8f1;color:var(--g)}
+.tw{overflow-x:auto}
+.err{color:#c00;font-weight:bold;margin:4px 0 8px}
+.big{font-size:26px;font-weight:bold;color:var(--g);font-family:Arial,sans-serif}
+.warn{border:2px solid var(--gold);background:#fffaf0;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0}
+.bar span{width:110px;font-size:15px;flex:none}
+.bar i{display:block;height:20px;background:var(--m);border-radius:6px}
+.bar i.g{background:var(--gold)}
+.bar b{font-size:15px;font-family:Arial,sans-serif}
+.chat{height:320px;overflow:auto;border:2px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:#fbfefc}
+.msg{margin:8px 0;padding:10px 14px;border-radius:12px;max-width:88%;white-space:pre-wrap}
+.me{background:var(--g);color:#fff;margin-left:auto}
+.ai{background:#eef8f1;border:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g);color:#fff;padding:14px 22px;border-radius:12px;display:none;z-index:20;border:2px solid var(--gold);font-family:Arial,sans-serif;max-width:92%}
+#toast.e{background:#fff;color:#c00;border-color:#c00}
+.mod{position:fixed;inset:0;background:rgba(15,81,50,.65);display:flex;align-items:center;justify-content:center;z-index:30}
+.mod>div{background:#fff;max-width:470px;margin:14px;padding:24px;border-radius:16px;border-top:6px solid var(--gold)}
+@media print{header,.btn,.tip{display:none}}
+</style>
 </head>
 <body>
-  <h1>My Items</h1>
-  <input id="name" placeholder="Item name">
-  <button onclick="addItem()">Add</button>
-  <ul id="list"></ul>
-  <script>
-    async function load() {
-      const res = await fetch("/api/items");
-      const items = await res.json();
-      const list = document.getElementById("list");
-      list.innerHTML = "";
-      items.forEach(i => {
-        const li = document.createElement("li");
-        li.textContent = i.name;
-        list.appendChild(li);
-      });
-    }
-    async function addItem() {
-      const input = document.getElementById("name");
-      if (!input.value.trim()) return;
-      await fetch("/api/items", {
-        method: "POST",
-        body: JSON.stringify({ name: input.value })
-      });
-      input.value = "";
-      load();
-    }
-    load();
-  </script>
+<header><b>Easy Accounts</b><span id="hco"></span></header>
+<main id="app"></main>
+<div id="toast"></div><div id="modal"></div>
+<input type="file" id="imp" accept=".json" hidden onchange="imp(event)">
+<script>
+/* ================= DATA & HELPERS ================= */
+const KEY='easyacc_v1';
+const blank=()=>({co:null,led:[],vch:[],items:[],cnt:{}});
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||blank();
+let cur=()=>home();                       // re-draws the current screen
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const r2=n=>Math.round((+n+Number.EPSILON)*100)/100;
+const money=n=>'₹'+r2(n).toLocaleString('en-IN');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>new Date().toISOString().slice(0,10);
+const go=(f,...a)=>{cur=()=>f(...a);cur();};
+const T={sales:'Sales',purchase:'Purchases',payment:'Payments',receipt:'Receipts',journal:'Journal',contra:'Contra'};
+const PRE={sales:'S',purchase:'P',payment:'PY',receipt:'R',journal:'J',contra:'C'};
+const TIPS={
+ sales:'Use Sales when you sell goods or services. GST is added for you.',
+ purchase:'Use Purchases when you buy goods from a supplier.',
+ payment:'Use Payments when you pay money out, to a supplier or for an expense.',
+ receipt:'Use Receipts when a customer pays you money.',
+ journal:'A journal moves an amount from one account to another. Use it only for corrections.',
+ contra:'Contra moves money between your Cash and Bank accounts.'};
+// Ledger types: [label, +1 = normally a debit balance, -1 = credit balance]
+const LT={customer:['Customer',1],supplier:['Supplier',-1],bank:['Bank',1],cash:['Cash',1],expense:['Expense',1],income:['Income',-1],capital:['Capital',-1],tax:['GST account',1]};
+const lg=id=>db.led.find(l=>l.id===id);
+const ln=id=>lg(id)?lg(id).name:'(deleted)';
+
+let tt;
+function toast(m,e,u){const t=$('#toast');t.className=e?'e':'';t.innerHTML=esc(m)+(u?' <button class="btn gold" id="ub">Undo</button>':'');t.style.display='block';
+ if(u)$('#ub').onclick=()=>{u();t.style.display='none'};clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',u?8000:2600);}
+// Delete with confirmation and Undo
+function del(fn,msg){if(!confirm(msg))return;const s=JSON.stringify(db);fn();save();cur();toast('Deleted',0,()=>{db=JSON.parse(s);save();cur();});}
+
+// Built-in accounts the app needs (Sales, Purchases, CGST, SGST, Cash)
+function sys(n){const ty={Sales:'income',Purchases:'expense',CGST:'tax',SGST:'tax',Cash:'cash'}[n];let l=db.led.find(x=>x.name===n&&x.sys);
+ if(!l){l={id:uid(),name:n,type:ty,ob:0,sys:1};db.led.push(l);}return l.id;}
+const initSys=()=>['Sales','Purchases','CGST','SGST','Cash'].forEach(sys);
+
+/* ================= ACCOUNTING ENGINE ================= */
+// Every voucher becomes debit/credit lines: [ledgerId, debit, credit]
+function lines(v){const b=+v.amt,h=(+v.gst||0)/2,t=b+h*2;
+ if(v.type==='sales')return[[v.a,t,0],[sys('Sales'),0,b],[sys('CGST'),0,h],[sys('SGST'),0,h]];
+ if(v.type==='purchase')return[[sys('Purchases'),b,0],[sys('CGST'),h,0],[sys('SGST'),h,0],[v.a,0,t]];
+ if(v.type==='receipt')return[[v.b,b,0],[v.a,0,b]];   // a = received from, b = money goes into
+ return[[v.a,b,0],[v.b,0,b]];                          // payment/journal/contra: debit a, credit b
+}
+const ents=()=>db.vch.flatMap(v=>lines(v).map(l=>({v,l:l[0],d:l[1],c:l[2]})));
+// Balance of a ledger: positive = debit side, negative = credit side
+function bal(id,E=ents()){const l=lg(id);if(!l)return 0;return LT[l.type][1]*(+l.ob||0)+E.filter(e=>e.l===id).reduce((s,e)=>s+e.d-e.c,0);}
+function pl(from='0000',to='9999'){let inc=0,exp=0;
+ ents().filter(e=>e.v.date>=from&&e.v.date<=to).forEach(e=>{const t=lg(e.l)?.type;if(t==='income')inc+=e.c-e.d;if(t==='expense')exp+=e.d-e.c;});
+ return{inc:r2(inc),exp:r2(exp),profit:r2(inc-exp)};}
+const month=()=>{const d=today().slice(0,8);return[d+'01',d+'31'];};
+function stk(v,s){if(!v.item||!v.qty)return;const it=db.items.find(i=>i.id===v.item);
+ if(it&&(v.type==='sales'||v.type==='purchase'))it.qty=r2(it.qty+(v.type==='purchase'?1:-1)*v.qty*s);}
+function addV(v){v.id=uid();db.cnt[v.type]=(db.cnt[v.type]||0)+1;v.no=PRE[v.type]+'-'+String(db.cnt[v.type]).padStart(4,'0');
+ v.gst=r2(v.amt*(v.rate||0)/100);stk(v,1);db.vch.push(v);save();}
+
+/* ================= SCREEN HELPERS ================= */
+function page(t,tip,body,back=1){$('#app').innerHTML=`<div class="card">${back?'<button class="btn ghost" onclick="go(home)">&larr; Home</button>':''}<h2>${t}</h2><div class="tip"><b>Tip:</b> ${tip}</div>${body}</div>`;scrollTo(0,0);}
+const tbl=(h,r)=>'<div class="tw"><table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+r.map(x=>'<tr>'+x.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</table></div>';
+const bar=(l,v,m,c='')=>`<div class="bar"><span>${esc(l)}</span><i class="${c}" style="width:${m?Math.max(2,Math.abs(v)/m*55):0}%"></i><b>${money(v)}</b></div>`;
+const err=m=>{$('#err').textContent=m;};
+
+/* ================= HOME ================= */
+function home(){
+ if(!db.co)return tour();
+ initSys();$('#hco').textContent=db.co.name+' | FY '+db.co.fy;
+ const E=ents(),[f,t]=month(),low=db.items.filter(i=>i.qty<=i.min);
+ const rec=db.led.filter(l=>l.type==='customer').reduce((s,l)=>s+Math.max(0,bal(l.id,E)),0);
+ const tiles=[['Sales','vlist','sales'],['Purchases','vlist','purchase'],['Payments','vlist','payment'],['Receipts','vlist','receipt'],['Stock','stock'],['Reports','reports'],['AI Helper','ai']];
+ page('Home','Tap a big button to start. Your data is saved on this device. Use Backup now and then.',
+ `<div class="row"><div><label>Cash in hand</label><div class="big">${money(bal(sys('Cash'),E))}</div></div>
+ <div><label>Customers owe you</label><div class="big">${money(rec)}</div></div>
+ <div><label>Profit this month</label><div class="big">${money(pl(f,t).profit)}</div></div></div>
+ ${low.length?`<div class="warn"><b>Low stock:</b> ${low.map(i=>esc(i.name)+' ('+i.qty+')').join(', ')}</div>`:''}
+ <div class="tiles">${tiles.map(x=>`<button class="tile" onclick="go(${x[1]}${x[2]?",'"+x[2]+"'":''})">${x[0]}</button>`).join('')}</div>
+ <h3>More</h3>
+ <button class="btn ghost" onclick="go(ledgers)">Ledgers</button><button class="btn ghost" onclick="go(vlist,'journal')">Journal</button><button class="btn ghost" onclick="go(vlist,'contra')">Contra</button><button class="btn ghost" onclick="go(setup)">Company</button><button class="btn ghost" onclick="exp()">Export backup</button><button class="btn ghost" onclick="$('#imp').click()">Import backup</button><button class="btn ghost" onclick="tour()">Show tour</button>`,0);
+}
+
+/* ================= TOUR & DEMO ================= */
+function tour(i=0){
+ const S=['Welcome! This app keeps your business accounts in a simple way. You do not need to know accounting.',
+ 'The Home screen has big buttons: Sales, Purchases, Payments, Receipts, Stock, Reports and AI Helper. Every screen has a Tip box.',
+ 'Your data stays on this device only. Use Export backup to save a copy, and Import backup to bring it back.',
+ 'How would you like to start?'];
+ $('#modal').innerHTML=`<div class="mod"><div><h2>Step ${i+1} of 4</h2><p>${S[i]}</p>`+(i<3?`<button class="btn" onclick="tour(${i+1})">Next</button>`
+ :`<button class="btn" onclick="demo()">Try with demo data</button><button class="btn ghost" onclick="$('#modal').innerHTML='';go(setup)">Set up my company</button>`)+`<button class="btn ghost" onclick="$('#modal').innerHTML='';${db.co?'go(home)':'go(setup)'}">Skip</button></div></div>`;}
+function demo(){
+ db=blank();db.co={name:'Demo Traders',fy:'2026-27',gst:'',cur:'INR'};initSys();
+ const L=(name,type,ob=0)=>{const l={id:uid(),name,type,ob};db.led.push(l);return l.id;};
+ const bank=L('HDFC Bank','bank',80000),ravi=L('Ravi','customer'),sita=L('Sita Store','customer'),mehta=L('Mehta Suppliers','supplier'),rent=L('Rent','expense');L('Owner Capital','capital',100000);
+ db.led.find(l=>l.id===sys('Cash')).ob=20000;
+ const I=(name,qty,rate,min)=>{const i={id:uid(),name,qty,rate,min};db.items.push(i);return i.id;};
+ const rice=I('Rice 25kg bag',40,1200,10),sugar=I('Sugar 1kg',8,45,10);
+ const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),c=sys('Cash');
+ addV({type:'purchase',date:d(9),a:mehta,item:rice,qty:20,amt:20000,rate:5});
+ addV({type:'sales',date:d(7),a:ravi,item:rice,qty:5,amt:7500,rate:5});
+ addV({type:'sales',date:d(4),a:sita,item:rice,qty:3,amt:4500,rate:5});
+ addV({type:'receipt',date:d(3),a:ravi,b:bank,amt:5000});
+ addV({type:'payment',date:d(2),a:rent,b:c,amt:6000});
+ addV({type:'payment',date:d(1),a:mehta,b:bank,amt:10000});
+ save();$('#modal').innerHTML='';go(home);toast('Demo data loaded successfully');}
+
+/* ================= COMPANY SETUP ================= */
+function setup(){const c=db.co||{name:'',fy:'2026-27',gst:''};
+ page('Company setup','Enter your business name and financial year. GST number is optional.',
+ `<div class="row"><div><label>Business name</label><input id="cn" value="${esc(c.name)}"></div><div><label>Financial year</label><input id="cf" value="${esc(c.fy)}" placeholder="2026-27"></div>
+ <div><label>GST number (optional)</label><input id="cg" value="${esc(c.gst)}" maxlength="15"></div><div><label>Currency</label><input value="INR (₹)" disabled></div></div>
+ <div class="err" id="err"></div><button class="btn" onclick="ssave()">Save</button>`,!!db.co);}
+function ssave(){const n=$('#cn').value.trim(),f=$('#cf').value.trim(),g=$('#cg').value.trim().toUpperCase();
+ if(!n)return err('Please enter the business name.');
+ if(!/^\d{4}-\d{2}$/.test(f))return err('Financial year should look like 2026-27.');
+ if(g&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(g))return err('GST number must be 15 characters, like 22AAAAA0000A1Z5.');
+ db.co={name:n,fy:f,gst:g,cur:'INR'};initSys();save();go(home);toast('Saved successfully');}
+
+/* ================= LEDGERS ================= */
+function ledgers(){
+ page('Ledgers','A ledger is an account for a customer, supplier, bank or expense. Add each one once, then pick it in vouchers.',
+ `<div class="row"><div><label>Name</label><input id="ln"></div><div><label>Type</label><select id="lt">${Object.entries(LT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div>
+ <div><label>Opening balance (₹, optional)</label><input type="number" id="lo" min="0" step="any"></div></div><div class="err" id="err"></div>
+ <button class="btn" onclick="lnew()">Add ledger</button><hr>
+ <div class="row"><input id="q" placeholder="Search by name" oninput="lfill()"><select id="qt" onchange="lfill()"><option value="">All types</option>${Object.entries(LT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div><div id="lst"></div>`);lfill();}
+function lfill(){const q=$('#q').value.toLowerCase(),t=$('#qt').value,E=ents();
+ $('#lst').innerHTML=tbl(['Name','Type','Balance',''],db.led.filter(l=>l.name.toLowerCase().includes(q)&&(!t||l.type===t)).map(l=>{const b=bal(l.id,E);
+ return[esc(l.name),LT[l.type][0],money(Math.abs(b))+(b<0?' Cr':' Dr'),l.sys?'':`<button class="btn ghost" onclick="ldel('${l.id}')">Delete</button>`];}));}
+function lnew(){const n=$('#ln').value.trim(),o=+$('#lo').value||0;
+ if(!n)return err('Please enter a name.');if(o<0)return err('Opening balance cannot be negative.');
+ if(db.led.some(l=>l.name.toLowerCase()===n.toLowerCase()))return err('This name already exists.');
+ db.led.push({id:uid(),name:n,type:$('#lt').value,ob:o});save();ledgers();toast('Saved successfully');}
+function ldel(id){if(db.vch.some(v=>v.a===id||v.b===id))return toast('This ledger is used in entries, so it cannot be deleted.',1);
+ del(()=>{db.led=db.led.filter(l=>l.id!==id);},'Delete this ledger?');}
+
+/* ================= VOUCHERS ================= */
+function vlist(t){
+ page(T[t],TIPS[t],`<button class="btn" onclick="go(vform,'${t}')">+ New ${T[t]} entry</button><input id="q" placeholder="Search by name, number or amount" oninput="vfill('${t}')"><div id="lst"></div>`);vfill(t);}
+function vfill(t){const q=$('#q').value.toLowerCase();
+ const rows=db.vch.filter(v=>v.type===t&&(ln(v.a)+ln(v.b)+v.no+v.amt+(v.note||'')).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+ $('#lst').innerHTML=rows.length?tbl(['Date','No.','Party / Accounts','Amount',''],rows.map(v=>[v.date,v.no,esc(ln(v.a))+(v.b&&!['sales','purchase'].includes(t)?' / '+esc(ln(v.b)):''),money(+v.amt+(+v.gst||0)),
+ (t==='sales'||t==='purchase'?`<button class="btn ghost" onclick="inv('${v.id}')">Invoice</button>`:'')+`<button class="btn ghost" onclick="vdel('${v.id}')">Delete</button>`])):'<p>No entries yet. Tap the green button above to add one.</p>';}
+function vdel(id){del(()=>{const v=db.vch.find(x=>x.id===id);stk(v,-1);db.vch=db.vch.filter(x=>x.id!==id);},'Delete this entry? You can undo it right after.');}
+function vform(t,pre={}){
+ const sp=t==='sales'||t==='purchase',pr=sp||t==='payment'||t==='receipt';
+ const lo=f=>db.led.filter(f||(()=>1)).map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('');
+ const cb=lo(l=>l.type==='cash'||l.type==='bank');
+ let h=`<div class="row"><div><label>Date</label><input type="date" id="f_date" value="${today()}"></div>`;
+ if(pr)h+=`<div><label>${{sales:'Customer name',purchase:'Supplier name',payment:'Paid to (name)',receipt:'Received from (name)'}[t]}</label><input id="f_party" list="dl" value="${esc(pre.party||'')}" placeholder="Type a name"><datalist id="dl">${db.led.map(l=>`<option value="${esc(l.name)}">`).join('')}</datalist></div>`;
+ else h+=`<div><label>${t==='journal'?'Debit account':'To (money goes in)'}</label><select id="f_a">${t==='journal'?lo():cb}</select></div>`;
+ if(t==='payment'||t==='receipt')h+=`<div><label>${t==='payment'?'Paid from':'Money received in'}</label><select id="f_b">${cb}</select></div>`;
+ if(!pr)h+=`<div><label>${t==='journal'?'Credit account':'From (money comes out)'}</label><select id="f_b">${t==='journal'?lo():cb}</select></div>`;
+ if(sp)h+=`<div><label>Item (optional)</label><select id="f_item" onchange="vcalc()"><option value="">- none -</option>${db.items.map(i=>`<option value="${i.id}">${esc(i.name)} (stock ${i.qty})</option>`).join('')}</select></div><div><label>Quantity</label><input type="number" id="f_qty" min="0" step="any" oninput="vcalc()"></div>`;
+ h+=`<div><label>${sp?'Amount before GST (₹)':'Amount (₹)'}</label><input type="number" id="f_amt" min="0" step="any" value="${pre.amt||''}" oninput="vcalc()"></div>`;
+ if(sp)h+=`<div><label>GST rate (%)</label><select id="f_rate" onchange="vcalc()">${[0,5,12,18,28].map(r=>`<option ${r===(pre.rate??18)?'selected':''}>${r}</option>`).join('')}</select></div>`;
+ h+=`<div><label>Note (optional)</label><input id="f_note"></div></div><div id="f_tot"></div><div class="err" id="err"></div><button class="btn" onclick="vsave('${t}')">Save</button><button class="btn ghost" onclick="go(vlist,'${t}')">Cancel</button>`;
+ page('New '+T[t]+' entry',TIPS[t],h);vcalc();}
+function vcalc(){const it=db.items.find(i=>i.id===$('#f_item')?.value),q=+$('#f_qty')?.value;
+ if(it&&q&&document.activeElement.id!=='f_amt')$('#f_amt').value=r2(q*it.rate);
+ if(!$('#f_rate'))return;const a=+$('#f_amt').value,r=+$('#f_rate').value;
+ $('#f_tot').innerHTML=a>0?`<p><b>GST ${money(a*r/100)} (CGST ${money(a*r/200)} + SGST ${money(a*r/200)}). Total ${money(a*(1+r/100))}</b></p>`:'';}
+function vsave(t){
+ const g=id=>$('#'+id)?$('#'+id).value:'',amt=+g('f_amt'),date=g('f_date'),E=[];
+ const pr=['sales','purchase','payment','receipt'].includes(t),sp=t==='sales'||t==='purchase';
+ if(!date)E.push('Please choose a date.');
+ if(!(amt>0))E.push('Amount must be more than 0.');
+ let a=g('f_a'),b=g('f_b'),nm='';
+ if(pr){nm=g('f_party').trim();if(!nm)E.push('Please enter the name.');a=(db.led.find(l=>l.name.toLowerCase()===nm.toLowerCase())||{}).id;}
+ if(!pr&&a===b)E.push('The two accounts must be different.');
+ if((t==='payment'||t==='receipt'||!pr)&&!b)E.push('Please choose an account.');
+ const it=db.items.find(i=>i.id===g('f_item')),qty=+g('f_qty')||0;
+ if(it&&!(qty>0))E.push('Please enter the quantity.');
+ if(t==='sales'&&it&&qty>it.qty)E.push('Not enough stock. You have '+it.qty+' only.');
+ if(E.length)return err(E.join(' '));
+ if(pr&&!a){const l={id:uid(),name:nm,type:{sales:'customer',purchase:'supplier',payment:'supplier',receipt:'customer'}[t],ob:0};db.led.push(l);a=l.id;}
+ addV({type:t,date,a,b,item:it?it.id:'',qty:it?qty:0,amt,rate:sp?+g('f_rate'):0,note:g('f_note')});
+ go(vlist,t);toast('Saved successfully');}
+function inv(id){const v=db.vch.find(x=>x.id===id),c=db.co,it=db.items.find(i=>i.id===v.item),h=v.gst/2,w=window.open('','_blank');
+ if(!w)return toast('Please allow pop-ups to print the invoice.',1);
+ w.document.write(`<html><head><title>${v.no}</title></head><body style="font-family:Arial;padding:28px;color:#173a28"><h1 style="color:#0f5132">${esc(c.name)}</h1>${c.gst?'<p>GSTIN: '+esc(c.gst)+'</p>':''}<h2>${v.type==='sales'?'Tax Invoice':'Purchase Bill'} ${v.no}</h2><p>Date: ${v.date}<br>${v.type==='sales'?'Bill to':'Supplier'}: <b>${esc(ln(v.a))}</b></p>
+ <table style="width:100%;border-collapse:collapse" border="1" cellpadding="8"><tr><th align="left">Item</th><th>Qty</th><th>Amount</th></tr><tr><td>${it?esc(it.name):esc(v.note||'Goods / services')}</td><td align="center">${v.qty||'-'}</td><td align="right">${money(v.amt)}</td></tr>
+ <tr><td colspan="2" align="right">CGST (${v.rate/2}%)</td><td align="right">${money(h)}</td></tr><tr><td colspan="2" align="right">SGST (${v.rate/2}%)</td><td align="right">${money(h)}</td></tr>
+ <tr><td colspan="2" align="right"><b>Total</b></td><td align="right"><b>${money(+v.amt+v.gst)}</b></td></tr></table><p>Thank you for your business.</p><script>onload=()=>print()<\/script></body></html>`);w.document.close();}
+
+/* ================= STOCK ================= */
+function stock(){
+ page('Stock','Add your items here. Stock goes down when you sell and up when you buy. Items at or below the minimum show a Low alert.',
+ `<div class="row"><div><label>Item name</label><input id="sn"></div><div><label>Opening quantity</label><input type="number" id="sq" min="0" step="any"></div><div><label>Rate per unit (₹)</label><input type="number" id="sr" min="0" step="any"></div><div><label>Low-stock alert at</label><input type="number" id="sm" min="0" step="any" value="5"></div></div>
+ <div class="err" id="err"></div><button class="btn" onclick="snew()">Add item</button><hr><input id="q" placeholder="Search items" oninput="sfill()"><div id="lst"></div>`);sfill();}
+function sfill(){const q=$('#q').value.toLowerCase();
+ $('#lst').innerHTML=tbl(['Item','Qty','Rate','Value',''],db.items.filter(i=>i.name.toLowerCase().includes(q)).map(i=>[esc(i.name),i.qty+(i.qty<=i.min?' <b>(Low)</b>':''),money(i.rate),money(i.qty*i.rate),
+ `<button class="btn ghost" onclick="sadj('${i.id}',1)">Stock in</button><button class="btn ghost" onclick="sadj('${i.id}',-1)">Stock out</button><button class="btn ghost" onclick="sdel('${i.id}')">Delete</button>`]));}
+function snew(){const n=$('#sn').value.trim(),q=+$('#sq').value||0,r=+$('#sr').value,m=+$('#sm').value||0;
+ if(!n)return err('Please enter the item name.');if(!(r>0))return err('Rate must be more than 0.');if(q<0)return err('Quantity cannot be negative.');
+ if(db.items.some(i=>i.name.toLowerCase()===n.toLowerCase()))return err('This item already exists.');
+ db.items.push({id:uid(),name:n,qty:q,rate:r,min:m});save();stock();toast('Saved successfully');}
+function sadj(id,d){const i=db.items.find(x=>x.id===id),q=+prompt((d>0?'How many to add to ':'How many to remove from ')+i.name+'?');
+ if(!(q>0))return;if(d<0&&q>i.qty)return toast('You only have '+i.qty+' in stock.',1);
+ i.qty=r2(i.qty+d*q);save();sfill();toast('Saved successfully');}
+function sdel(id){if(db.vch.some(v=>v.item===id))return toast('This item is used in entries, so it cannot be deleted.',1);
+ del(()=>{db.items=db.items.filter(i=>i.id!==id);},'Delete this item?');}
+
+/* ================= REPORTS ================= */
+function reports(){
+ page('Reports','Pick a report. Each report has a short explanation. You can also ask the AI Helper to explain any report.',
+ [['tb','Trial Balance'],['pl','Profit and Loss'],['bs','Balance Sheet'],['day','Day Book'],['cash','Cash Book'],['out','Outstanding (Receivables and Payables)'],['gst','GST Summary']].map(x=>`<button class="btn" style="display:block;width:100%;text-align:left" onclick="go(rep,'${x[0]}')">${x[1]}</button>`).join(''));}
+function rep(n){const E=ents(),B=l=>bal(l.id,E);let t,tip,h='';
+ if(n==='tb'){t='Trial Balance';tip='Lists every account with its balance. Both totals should match.';let d=0,c=0;
+  h=tbl(['Account','Debit','Credit'],db.led.filter(B).map(l=>{const b=B(l);b>0?d+=b:c-=b;return[esc(l.name),b>0?money(b):'',b<0?money(-b):''];}).concat([['<b>Total</b>','<b>'+money(d)+'</b>','<b>'+money(c)+'</b>']]))+(r2(d)===r2(c)?'<p>Totals match. Good.</p>':'<p class="err">Totals do not match. Check your opening balances.</p>');}
+ if(n==='pl'){t='Profit and Loss';tip='Shows what you earned and what you spent. The difference is your profit.';
+  const f=$('#pf')?.value||'0000',to=$('#pt')?.value||'9999',P=pl(f,to),Ee=ents().filter(e=>e.v.date>=f&&e.v.date<=to);
+  const sum=ty=>db.led.filter(l=>l.type===ty).map(l=>[l.name,Ee.filter(e=>e.l===l.id).reduce((s,e)=>s+(ty==='income'?e.c-e.d:e.d-e.c),0)]).filter(x=>x[1]);
+  const I=sum('income'),X=sum('expense'),m=Math.max(P.inc,P.exp,1);
+  h=`<div class="row"><div><label>From</label><input type="date" id="pf" value="${$('#pf')?.value||''}" onchange="rep('pl')"></div><div><label>To</label><input type="date" id="pt" value="${$('#pt')?.value||''}" onchange="rep('pl')"></div></div>`
+  +bar('Income',P.inc,m)+bar('Expenses',P.exp,m,'g')+tbl(['Income','Amount'],I.map(x=>[esc(x[0]),money(x[1])]))+tbl(['Expenses','Amount'],X.map(x=>[esc(x[0]),money(x[1])]))
+  +`<p class="big">${P.profit>=0?'Profit':'Loss'}: ${money(Math.abs(P.profit))}</p>`;}
+ if(n==='bs'){t='Balance Sheet';tip='Shows what you own (assets) and what you owe (liabilities) today. Stock value is not included.';let A=[],L=[];
+  db.led.filter(l=>['customer','bank','cash','tax','supplier','capital'].includes(l.type)).forEach(l=>{const b=B(l);if(b>0)A.push([l.name,b]);else if(b<0)L.push([l.name,-b]);});
+  const p=pl().profit;p>=0?L.push(['Profit so far',p]):A.push(['Loss so far',-p]);
+  const ta=A.reduce((s,x)=>s+x[1],0),tl=L.reduce((s,x)=>s+x[1],0),df=r2(ta-tl);if(df>0)L.push(['Opening balance difference',df]);else if(df<0)A.push(['Opening balance difference',-df]);
+  const T2=Math.max(ta,tl);h=tbl(['Assets (you own)','Amount'],A.map(x=>[esc(x[0]),money(x[1])]).concat([['<b>Total</b>','<b>'+money(T2)+'</b>']]))+tbl(['Liabilities (you owe)','Amount'],L.map(x=>[esc(x[0]),money(x[1])]).concat([['<b>Total</b>','<b>'+money(T2)+'</b>']]));}
+ if(n==='day'){t='Day Book';tip='Every entry in date order. Use the search box to find one.';h='<input id="q" placeholder="Search" oninput="rep(\'day\')" value="'+esc($('#q')?.value||'')+'">';const q=($('#q')?.value||'').toLowerCase();
+  h+=tbl(['Date','No.','Type','Party','Amount'],db.vch.filter(v=>(ln(v.a)+v.no+v.type).toLowerCase().includes(q)).sort((a,b)=>a.date.localeCompare(b.date)).map(v=>[v.date,v.no,T[v.type],esc(ln(v.a)),money(+v.amt+(+v.gst||0))]));}
+ if(n==='cash'){t='Cash Book';tip='Money coming in and going out of cash or bank, with the balance after each entry.';
+  const id=$('#cb')?.value||sys('Cash'),l=lg(id);let run=LT[l.type][1]*(+l.ob||0);
+  h=`<select id="cb" onchange="rep('cash')">${db.led.filter(x=>x.type==='cash'||x.type==='bank').map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`
+  +tbl(['Date','Particulars','In','Out','Balance'],[['','Opening balance','','',money(run)]].concat(E.filter(e=>e.l===id).sort((a,b)=>a.v.date.localeCompare(b.v.date)).map(e=>{run+=e.d-e.c;return[e.v.date,esc(ln(e.v.a===id?e.v.b||e.v.a:e.v.a)),e.d?money(e.d):'',e.c?money(e.c):'',money(run)];})));}
+ if(n==='out'){t='Outstanding';tip='Receivables: money customers still owe you. Payables: money you still owe suppliers.';
+  const R=db.led.filter(l=>l.type==='customer'&&B(l)>0),Pp=db.led.filter(l=>l.type==='supplier'&&B(l)<0),m=Math.max(...R.map(B),...Pp.map(l=>-B(l)),1);
+  h='<h3>To receive</h3>'+(R.map(l=>bar(l.name,B(l),m)).join('')||'<p>Nothing is due.</p>')+'<h3>To pay</h3>'+(Pp.map(l=>bar(l.name,-B(l),m,'g')).join('')||'<p>Nothing is due.</p>');}
+ if(n==='gst'){t='GST Summary';tip='GST you collected on sales minus GST you paid on purchases is what you owe the government.';
+  const s=ty=>db.vch.filter(v=>v.type===ty).reduce((a,v)=>({b:a.b+ +v.amt,g:a.g+ +v.gst}),{b:0,g:0}),S=s('sales'),P=s('purchase');
+  h=tbl(['','Taxable amount','CGST','SGST','Total GST'],[['Sales (collected)',money(S.b),money(S.g/2),money(S.g/2),money(S.g)],['Purchases (paid)',money(P.b),money(P.g/2),money(P.g/2),money(P.g)]])+`<p class="big">${S.g-P.g>=0?'GST to pay':'GST credit'}: ${money(Math.abs(S.g-P.g))}</p>`;}
+ page(t,tip,h);$('#app .card').insertAdjacentHTML('afterbegin','<button class="btn ghost" onclick="go(reports)">&larr; Reports</button>');}
+
+/* ================= AI HELPER (built-in rules, no paid API) ================= */
+const USE_SERVER_AI=false; // Later: set true after you add a Cloudflare function at /api/ai (API key stays on the server)
+const TERMS={'trial balance':'A trial balance lists every account with its balance. If both columns match, your entries are balanced.','balance sheet':'A balance sheet shows what you own (assets) and what you owe (liabilities) on a date.','profit and loss':'The profit and loss report shows income minus expenses. If income is more, you made a profit.','p&l':'P&L means Profit and Loss: income minus expenses.','day book':'The day book lists all entries in date order.','cash book':'The cash book shows money in and out of your cash and bank accounts.','cgst':'CGST is the central government half of GST. On a sale inside your state, GST is split equally into CGST and SGST.','sgst':'SGST is the state government half of GST.','gst':'GST is a tax added to sales. You collect it from customers and pay it to the government, after reducing the GST you paid on purchases.','ledger':'A ledger is an account for one person or purpose, like a customer, a bank, or an expense such as Rent.','voucher':'A voucher is one entry for one event, such as a sale or a payment.','receivable':'Receivable is money customers still owe you.','payable':'Payable is money you still owe your suppliers.','journal':'A journal entry moves an amount from one account to another. Use it for corrections.','contra':'A contra entry moves money between your cash and bank accounts.','debit':'Debit is the left side of an entry. It increases assets and expenses.','credit':'Credit is the right side of an entry. It increases income, capital and what you owe.','profit':'Profit is what is left after you subtract all expenses from your income.'};
+let drafts=[],chat=[];
+function aiLocal(q){const s=q.toLowerCase(),n=(s.match(/(\d[\d,]*\.?\d*)/)||[])[1],amt=n?+n.replace(/,/g,''):0;
+ const nm=(q.match(/\b(?:to|from)\s+([A-Za-z][A-Za-z.&'-]*(?:\s+[A-Za-z][A-Za-z.&'-]*)*?)(?=\s+(?:for|worth|of|on|today|yesterday|rs|rupees|at|with|by)\b|\s*[.,?]?\s*$)/i)||[])[1];
+ const ty=/receiv|collected/.test(s)?'receipt':/\bpaid\b|\bpay\b/.test(s)?'payment':/\bsold\b|\bsale\b|\bsell\b/.test(s)?'sales':/bought|purchase|\bbuy\b/.test(s)?'purchase':'';
+ if(ty&&/\d/.test(s)&&!/\?|how much|what/.test(s)){
+  if(!nm||!amt)return{text:'I need an amount and a name. Example: "I sold goods worth 5000 to Ravi".'};
+  drafts.push({t:ty,party:nm,amt});return{text:`I understood: ${T[ty]} entry of ${money(amt)} with ${nm}. Please check it and confirm.`,d:drafts.length-1};}
+ if(/what is|what's|explain|meaning|mean\b/.test(s)&&!/\bmy\b|how much|this month|today/.test(s)){const k=Object.keys(TERMS).find(k=>s.includes(k));if(k)return{text:TERMS[k]};}
+ const E=ents(),[f,t]=month(),P=pl(f,t);
+ if(/profit|loss/.test(s))return{text:`This month you earned ${money(P.inc)} and spent ${money(P.exp)}. Your ${P.profit>=0?'profit':'loss'} is ${money(Math.abs(P.profit))}.`};
+ if(/sales|sold|revenue|income/.test(s))return{text:`Your sales and income this month are ${money(P.inc)}.`};
+ if(/stock|low/.test(s)){const l=db.items.filter(i=>i.qty<=i.min);return{text:l.length?'Low stock: '+l.map(i=>i.name+' ('+i.qty+' left)').join(', ')+'.':'All items have enough stock.'};}
+ if(/owe me|receiv|outstanding|customers/.test(s)){const R=db.led.filter(l=>l.type==='customer'&&bal(l.id,E)>0);return{text:R.length?'Customers owe you '+money(R.reduce((a,l)=>a+bal(l.id,E),0))+': '+R.map(l=>l.name+' '+money(bal(l.id,E))).join(', ')+'.':'No customer owes you money.'};}
+ if(/payable|i owe|suppliers/.test(s)){const R=db.led.filter(l=>l.type==='supplier'&&bal(l.id,E)<0);return{text:R.length?'You owe '+money(-R.reduce((a,l)=>a+bal(l.id,E),0))+': '+R.map(l=>l.name+' '+money(-bal(l.id,E))).join(', ')+'.':'You do not owe any supplier.'};}
+ if(/cash|bank|balance/.test(s))return{text:db.led.filter(l=>l.type==='cash'||l.type==='bank').map(l=>l.name+': '+money(bal(l.id,E))).join('\n')};
+ if(/mistake|check|error|duplicate|wrong/.test(s))return{text:audit()};
+ return{text:'I can help with: adding entries ("I sold goods worth 5000 to Ravi"), questions ("How much profit this month?", "Who owes me money?", "Low stock?"), explaining terms ("What is GST?") and checking mistakes ("Check my entries").'};}
+// Looks for duplicate entries, unusual amounts, negative cash and negative stock
+function audit(){const o=[],seen={};
+ db.vch.forEach(v=>{const k=[v.date,v.type,v.a,v.amt].join('|');if(seen[k])o.push(`Possible duplicate: ${v.no} and ${seen[k]} (${T[v.type]}, ${ln(v.a)}, ${money(v.amt)}, ${v.date}).`);else seen[k]=v.no;});
+ Object.keys(T).forEach(ty=>{const a=db.vch.filter(v=>v.type===ty);if(a.length>=4){const avg=a.reduce((s,v)=>s+ +v.amt,0)/a.length;a.filter(v=>v.amt>avg*5).forEach(v=>o.push(`Unusual amount: ${v.no} is ${money(v.amt)}, much bigger than your usual ${T[ty]} entry (about ${money(avg)}).`));}});
+ db.items.filter(i=>i.qty<0).forEach(i=>o.push(`Stock of ${i.name} is below zero.`));
+ db.led.filter(l=>l.type==='cash'&&bal(l.id)<0).forEach(l=>o.push('Your cash balance is below zero. Check your payments.'));
+ return o.length?o.join('\n'):'I checked your entries and found no duplicates or unusual amounts.';}
+async function ask(q){if(USE_SERVER_AI){try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});if(r.ok)return{text:(await r.json()).answer};}catch(e){}}return aiLocal(q);}
+function ai(){
+ page('AI Helper','Type in plain words. Example: "I sold goods worth 5000 to Ravi". I will fill the entry for you to confirm.',
+ `<div class="chat" id="chat"></div><input id="aq" placeholder="Type here and press Enter" onkeydown="if(event.key==='Enter')asend()"><button class="btn" onclick="asend()">Send</button><br>
+ ${['How much profit this month?','Who owes me money?','Low stock?','Check my entries','What is GST?'].map(x=>`<button class="btn ghost" onclick="$('#aq').value='${x}';asend()">${x}</button>`).join('')}`);
+ if(!chat.length)chat.push({me:0,text:'Hello! Ask me anything about your accounts, or tell me what you sold, bought, paid or received.'});adraw();}
+function adraw(){$('#chat').innerHTML=chat.map(m=>`<div class="msg ${m.me?'me':'ai'}">${esc(m.text)}${m.d>=0&&m.d!==undefined?`<br><button class="btn gold" onclick="aopen(${m.d})">Check and save</button>`:''}</div>`).join('');$('#chat').scrollTop=1e6;}
+async function asend(){const q=$('#aq').value.trim();if(!q)return;$('#aq').value='';chat.push({me:1,text:q});adraw();const a=await ask(q);chat.push({me:0,text:a.text,d:a.d});adraw();}
+function aopen(i){const d=drafts[i];go(vform,d.t,{party:d.party,amt:d.amt});}
+
+/* ================= BACKUP ================= */
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='easy-accounts-backup-'+today()+'.json';a.click();toast('Backup file downloaded successfully');}
+function imp(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.led||!d.vch||!d.items)throw 0;if(!confirm('This will replace all current data. Continue?'))return;
+  const s=JSON.stringify(db);db=d;db.cnt=db.cnt||{};save();go(home);toast('Backup imported successfully',0,()=>{db=JSON.parse(s);save();go(home);});}catch(x){toast('This file is not a valid backup.',1);}};
+ r.readAsText(f);e.target.value='';}
+
+/* ================= START ================= */
+if(!db.co){tour();}else{go(home);}
+</script>
 </body>
 </html>

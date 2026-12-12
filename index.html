@@ -7,12 +7,39 @@
   <style>
     body { font-family: Arial; background: #f4fbf6; margin: 0; padding: 20px; }
     h1 { color: #1b7a3d; }
+    input { padding: 10px; width: 60%; }
     button { background: #1b7a3d; color: white; border: 0; padding: 10px 16px; border-radius: 6px; }
+    li { background: white; padding: 10px; margin: 6px 0; border-radius: 6px; list-style: none; }
   </style>
 </head>
 <body>
-  <h1>My First App</h1>
-  <p>Hello! My app is working.</p>
-  <button onclick="alert('It works!')">Click me</button>
+  <h1>My Items</h1>
+  <input id="name" placeholder="Item name">
+  <button onclick="addItem()">Add</button>
+  <ul id="list"></ul>
+  <script>
+    async function load() {
+      const res = await fetch("/api/items");
+      const items = await res.json();
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+      items.forEach(i => {
+        const li = document.createElement("li");
+        li.textContent = i.name;
+        list.appendChild(li);
+      });
+    }
+    async function addItem() {
+      const input = document.getElementById("name");
+      if (!input.value.trim()) return;
+      await fetch("/api/items", {
+        method: "POST",
+        body: JSON.stringify({ name: input.value })
+      });
+      input.value = "";
+      load();
+    }
+    load();
+  </script>
 </body>
 </html>

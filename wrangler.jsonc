@@ -1,0 +1,13 @@
+{
+  "name": "my-app2",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mydb",
+      "database_id": "093ac78b-8cf1-48e3-a82a-699eb1aa5e3f"
+    }
+  ]
+}
